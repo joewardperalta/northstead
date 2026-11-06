@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
+import { isBookableDateYmd } from "@/lib/booking-date";
 
 type WithStatus = { statusCode?: number };
 
@@ -24,6 +25,13 @@ export async function POST(req: Request) {
     if (!data.date || !data.timeSlot) {
       return NextResponse.json(
         { error: "Missing date or timeSlot in request." },
+        { status: 400 }
+      );
+    }
+
+    if (!isBookableDateYmd(data.date)) {
+      return NextResponse.json(
+        { error: "Appointments must be booked at least one day in advance." },
         { status: 400 }
       );
     }

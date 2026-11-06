@@ -4,6 +4,7 @@ import { Booking, IBooking } from "@/models/Booking";
 import { z, ZodError } from "zod";
 import type { FilterQuery } from "mongoose";
 import type { MongoServerError } from "mongodb";
+import { isBookableDateYmd } from "@/lib/booking-date";
 
 export const runtime = "nodejs"; // ensure Node runtime for mongoose
 
@@ -82,6 +83,13 @@ export async function POST(req: Request) {
 
     const raw = await req.json();
     const parsed = BookingInput.parse(raw);
+
+    if (!isBookableDateYmd(parsed.date)) {
+      return NextResponse.json(
+        { error: "Appointments must be booked at least one day in advance." },
+        { status: 400 }
+      );
+    }
 
     const doc = new Booking({
       date: parsed.date, // <— key change: store date string

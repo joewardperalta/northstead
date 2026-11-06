@@ -5,6 +5,12 @@ import Headline from "@/components/Headline";
 import Section from "@/components/Section";
 import SubTitle from "@/components/SubTitle";
 import Title from "@/components/Title";
+import {
+  getEarliestBookingDateYmd,
+  isBookableDateYmd,
+  localDateToYmd,
+  ymdToLocalDate,
+} from "@/lib/booking-date";
 import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
 import DatePicker from "react-datepicker";
@@ -40,6 +46,9 @@ const WEEKEND_SLOTS = [
 
 export default function Booking() {
   const [date, setDate] = useState<Date | null>(null);
+  const [minimumDateYmd, setMinimumDateYmd] = useState(() =>
+    getEarliestBookingDateYmd()
+  );
   const [booked, setBooked] = useState<string[]>([]);
   const [timeSlot, setTimeSlot] = useState<string>("");
   const [firstName, setFirstName] = useState("");
@@ -50,7 +59,29 @@ export default function Booking() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const minimumDate = useMemo(
+    () => ymdToLocalDate(minimumDateYmd),
+    [minimumDateYmd]
+  );
   const isSaturday = date ? date.getDay() === 6 : false;
+
+  useEffect(() => {
+    const refreshMinimumDate = () => {
+      const nextMinimum = getEarliestBookingDateYmd();
+      setMinimumDateYmd(nextMinimum);
+      setDate((current) =>
+        current && isBookableDateYmd(localDateToYmd(current)) ? current : null
+      );
+    };
+
+    const interval = window.setInterval(refreshMinimumDate, 30_000);
+    window.addEventListener("focus", refreshMinimumDate);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshMinimumDate);
+    };
+  }, []);
 
   // The slots to show for the selected date
   const visibleSlots = useMemo(
@@ -61,7 +92,7 @@ export default function Booking() {
   // Fetch booked slots
   useEffect(() => {
     if (!date) return;
-    const dateStr = date.toLocaleDateString("en-CA");
+    const dateStr = localDateToYmd(date);
 
     (async () => {
       try {
@@ -97,9 +128,17 @@ export default function Booking() {
       return;
     }
 
+    const dateYmd = localDateToYmd(date);
+    if (!isBookableDateYmd(dateYmd)) {
+      setDate(null);
+      setTimeSlot("");
+      alert("Please select a date at least one day in advance.");
+      return;
+    }
+
     setIsSubmitting(true);
     const form = new FormData(e.currentTarget);
-    form.append("date", date.toLocaleDateString("en-CA"));
+    form.append("date", dateYmd);
     form.append("timeSlot", timeSlot);
 
     try {
@@ -189,9 +228,16 @@ export default function Booking() {
               </label>
               <DatePicker
                 selected={date}
-                onChange={(d) => setDate(d)}
-                minDate={new Date()}
-                filterDate={(d) => d.getDay() !== 0}
+                onChange={(d) =>
+                  setDate(
+                    d && isBookableDateYmd(localDateToYmd(d)) ? d : null
+                  )
+                }
+                minDate={minimumDate}
+                filterDate={(d) =>
+                  d.getDay() !== 0 &&
+                  isBookableDateYmd(localDateToYmd(d))
+                }
                 dateFormat="yyyy-MM-dd"
                 placeholderText="Select a date"
                 className="mt-1 border p-3 w-full"
