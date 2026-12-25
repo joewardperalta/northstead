@@ -132,7 +132,7 @@ export default function Booking() {
     if (!isBookableDateYmd(dateYmd)) {
       setDate(null);
       setTimeSlot("");
-      alert("Please select a date at least one day in advance.");
+      alert("Please select an available date.");
       return;
     }
 
@@ -158,52 +158,62 @@ export default function Booking() {
   }
 
   return (
-    <main className="lg:flex md:items-center">
-      <Section className="bg-[url(/photos/generic/professional-team-smiling.webp)] bg-cover bg-center w-full h-dvh px-6 md:p-[5.5rem] flex flex-col justify-between">
-        <div>
-          <GoBackHomeButton className="text-white" />
+    <>
+      <aside
+        role="status"
+        aria-label="Consultation availability announcement"
+        className="bg-[#1b365d] px-4 py-3 text-center text-sm font-medium leading-6 text-white sm:px-6 sm:text-base"
+      >
+        No consultations are available from December 23, 2026 through January
+        5, 2027.
+      </aside>
 
-          <Headline className="text-white max-w-[40rem]">
-            <Title className="text-5xl">
-              Book a virtual consultation with Joy Villanueva
-            </Title>
-            <SubTitle className="text-lg">
-              Schedule a virtual consultation with our licensed immigration
-              consultant to receive personalized guidance on your pathway to
-              Canada.
-            </SubTitle>
-          </Headline>
-        </div>
+      <main className="lg:flex md:items-center">
+        <Section className="bg-[url(/photos/generic/professional-team-smiling.webp)] bg-cover bg-center w-full h-dvh px-6 md:p-[5.5rem] flex flex-col justify-between">
+          <div>
+            <GoBackHomeButton className="text-white" />
 
-        <div>
-          <Heading className="text-2xl text-white">
-            Follow us on our social media:
-          </Heading>
-          <ul className="flex gap-4">
-            <li>
-              <Link
-                href="https://www.facebook.com/Northsteadimmigration2025"
-                className="underline text-white text-xl"
-                target="_blank"
-              >
-                Facebook
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="https://www.instagram.com/northsteadimmigration/"
-                className="underline text-white text-xl"
-                target="_blank"
-              >
-                Instagram
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </Section>
+            <Headline className="text-white max-w-[40rem]">
+              <Title className="text-5xl">
+                Book a virtual consultation with Joy Villanueva
+              </Title>
+              <SubTitle className="text-lg">
+                Schedule a virtual consultation with our licensed immigration
+                consultant to receive personalized guidance on your pathway to
+                Canada.
+              </SubTitle>
+            </Headline>
+          </div>
 
-      {/* Booking form */}
-      <Section className="px-6 md:p-[5.5rem] w-full">
+          <div>
+            <Heading className="text-2xl text-white">
+              Follow us on our social media:
+            </Heading>
+            <ul className="flex gap-4">
+              <li>
+                <Link
+                  href="https://www.facebook.com/Northsteadimmigration2025"
+                  className="underline text-white text-xl"
+                  target="_blank"
+                >
+                  Facebook
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="https://www.instagram.com/northsteadimmigration/"
+                  className="underline text-white text-xl"
+                  target="_blank"
+                >
+                  Instagram
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </Section>
+
+        {/* Booking form */}
+        <Section className="px-6 md:p-[5.5rem] w-full">
         <form onSubmit={handleSubmit} className="space-y-4 w-full">
           {/* Service */}
           <div>
@@ -364,7 +374,8 @@ export default function Booking() {
             {isSubmitting ? "Processing..." : "Continue to payment"}
           </button>
         </form>
-      </Section>
-    </main>
+        </Section>
+      </main>
+    </>
   );
 }

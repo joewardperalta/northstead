@@ -86,7 +86,7 @@ export async function POST(req: Request) {
 
     if (!isBookableDateYmd(parsed.date)) {
       return NextResponse.json(
-        { error: "Appointments must be booked at least one day in advance." },
+        { error: "The selected appointment date is unavailable." },
         { status: 400 }
       );
     }

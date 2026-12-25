@@ -1,6 +1,8 @@
 export const BUSINESS_TIME_ZONE = "America/Toronto";
 
 const YMD_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const HOLIDAY_BLACKOUT_START = "2026-12-23";
+const HOLIDAY_BLACKOUT_END = "2027-01-05";
 
 export function getBusinessDateYmd(now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -51,7 +53,11 @@ export function isBookableDateYmd(
   ymd: string,
   now: Date = new Date()
 ): boolean {
-  return isValidDateYmd(ymd) && ymd >= getEarliestBookingDateYmd(now);
+  return (
+    isValidDateYmd(ymd) &&
+    ymd >= getEarliestBookingDateYmd(now) &&
+    (ymd < HOLIDAY_BLACKOUT_START || ymd > HOLIDAY_BLACKOUT_END)
+  );
 }
 
 export function localDateToYmd(date: Date): string {
